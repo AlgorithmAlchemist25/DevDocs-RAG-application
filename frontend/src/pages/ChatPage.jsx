@@ -1,0 +1,261 @@
+
+import { useEffect, useRef, useState } from "react";
+
+import {
+  BookOpen,
+  Plus,
+  PanelLeftOpen,
+  PanelLeftClose,
+} from "lucide-react";
+
+import ChatMessage from "../components/ChatMessage";
+import ChatInput from "../components/ChatInput";
+import Sidebar from "../components/Sidebar";
+
+import useChat from "../hooks/useChat";
+import { getConversations } from "../services/api";
+
+function ChatPage() {
+  const {
+    threadId,
+    messages,
+    loading,
+    error,
+    sendMessage,
+    newChat,
+    openConversation,
+  } = useChat();
+
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => window.innerWidth > 768
+  );
+
+  const [conversations, setConversations] = useState([]);
+  const [historyError, setHistoryError] = useState("");
+
+  const bottomRef = useRef(null);
+
+  // Load and refresh conversation history
+  useEffect(() => {
+    if (loading) return;
+
+    let active = true;
+
+    getConversations()
+      .then((data) => {
+        if (active) {
+          setConversations(data);
+          setHistoryError("");
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setHistoryError(
+            "Could not load conversation history."
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [loading]);
+
+  // Scroll to latest message
+  useEffect(() => {
+    if (messages.length > 0) {
+      bottomRef.current?.scrollIntoView({
+        block: "end",
+      });
+    }
+  }, [messages]);
+
+  function closeOnMobile() {
+    if (window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
+  }
+
+  function handleNewChat() {
+    newChat();
+    closeOnMobile();
+  }
+
+  function handleOpenConversation(id) {
+    openConversation(id);
+    closeOnMobile();
+  }
+
+  return (
+    <div className="app-layout">
+
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <button
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+        />
+      )}
+
+      {/* Sidebar */}
+      {sidebarOpen && (
+        <Sidebar
+          conversations={conversations}
+          threadId={threadId}
+          loading={loading}
+          onNewChat={handleNewChat}
+          onOpenConversation={handleOpenConversation}
+          onClose={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main Workspace */}
+      <div className="chat-page">
+
+        {/* Header */}
+        <header className="chat-header">
+          <div className="brand">
+
+            <button
+              className="icon-button sidebar-toggle"
+              onClick={() =>
+                setSidebarOpen((previous) => !previous)
+              }
+              aria-label="Toggle sidebar"
+              aria-expanded={sidebarOpen}
+              aria-controls="workspace-sidebar"
+            >
+              {sidebarOpen ? (
+                <PanelLeftClose size={22} />
+              ) : (
+                <PanelLeftOpen size={22} />
+              )}
+            </button>
+
+            <BookOpen size={26} strokeWidth={1.7} />
+            <h2>devdocs.</h2>
+
+          </div>
+
+          <button
+            className="new-chat-button"
+            onClick={handleNewChat}
+            disabled={loading}
+          >
+            <Plus size={18} />
+            New Chat
+          </button>
+        </header>
+
+        {/* Main Chat Area */}
+        <main className="chat-messages">
+
+          {/* Welcome Screen */}
+          {messages.length === 0 && (
+            <div className="welcome">
+
+              <div className="welcome-emblem">
+                <div className="welcome-icon">
+                  <BookOpen
+                    size={36}
+                    strokeWidth={1.5}
+                  />
+                </div>
+
+                <span
+                  className="welcome-spark one"
+                  aria-hidden="true"
+                >
+                  ✦
+                </span>
+
+                <span
+                  className="welcome-spark two"
+                  aria-hidden="true"
+                >
+                  ✧
+                </span>
+              </div>
+
+              <p className="eyebrow">
+                Your personal learning space
+              </p>
+
+              <h1>
+                Knowledge, <em>connected.</em>
+              </h1>
+
+              <p>
+                Your documents. Your syllabus. Your AI.
+              </p>
+
+              <p>
+                Explore complex concepts, ask meaningful
+                questions and discover a smarter way to learn.
+              </p>
+
+              <div className="welcome-pill">
+                Powered by your study materials
+              </div>
+
+            </div>
+          )}
+
+          {/* Messages */}
+          {messages.map((message, index) => (
+            <ChatMessage
+              key={index}
+              role={message.role}
+              content={
+                message.content ||
+                (loading
+                  ? "Thinking..."
+                  : "No response received.")
+              }
+            />
+          ))}
+
+          <div ref={bottomRef} />
+
+        </main>
+
+        {/* Chat Input */}
+        <footer className="chat-footer">
+
+          {loading && (
+            <p className="loading" role="status">
+              DevDocs is processing your request...
+            </p>
+          )}
+
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+
+          {historyError && (
+            <p className="error" role="alert">
+              {historyError}
+            </p>
+          )}
+
+          <ChatInput
+            onSend={sendMessage}
+            loading={loading}
+          />
+
+          <p className="disclaimer">
+            Grounded in your documents. Always verify
+            important information.
+          </p>
+
+        </footer>
+
+      </div>
+    </div>
+  );
+}
+
+export default ChatPage;

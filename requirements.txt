@@ -32,8 +32,6 @@ pydantic
 pytest
 httpx
 
-# Frontend
-streamlit
 
 # Chat History Storage
 langgraph-checkpoint-postgres
