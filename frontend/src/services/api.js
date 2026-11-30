@@ -33,6 +33,14 @@ export async function getConversation(threadId) {
   const data = await response.json();
   return data.messages;
 }
+// Delete a conversation
+export async function deleteConversation(threadId) {
+  const response = await request(`/conversation/${threadId}`, {
+    method: "DELETE",
+  });
+
+  return response.json();
+}
 
 // Get uploaded documents
 export async function getDocuments() {

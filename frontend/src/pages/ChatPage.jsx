@@ -13,7 +13,10 @@ import ChatInput from "../components/ChatInput";
 import Sidebar from "../components/Sidebar";
 
 import useChat from "../hooks/useChat";
-import { getConversations } from "../services/api";
+import {
+  getConversations,
+  deleteConversation,
+} from "../services/api";
 
 function ChatPage() {
   const {
@@ -86,6 +89,31 @@ function ChatPage() {
     closeOnMobile();
   }
 
+  // Delete conversation after confirmation in Sidebar
+  async function handleDeleteConversation(id) {
+    try {
+      setHistoryError("");
+
+      await deleteConversation(id);
+
+      // Remove deleted conversation from sidebar
+      setConversations((previous) =>
+        previous.filter(
+          (conversation) => conversation.thread_id !== id
+        )
+      );
+
+      // Reset workspace if the deleted chat is currently open
+      if (threadId === id) {
+        newChat();
+      }
+    } catch (err) {
+      setHistoryError(
+        "Could not delete conversation. Please try again."
+      );
+    }
+  }
+
   return (
     <div className="app-layout">
 
@@ -106,6 +134,7 @@ function ChatPage() {
           loading={loading}
           onNewChat={handleNewChat}
           onOpenConversation={handleOpenConversation}
+          onDeleteConversation={handleDeleteConversation}
           onClose={() => setSidebarOpen(false)}
         />
       )}
