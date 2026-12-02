@@ -41,6 +41,9 @@ Thumbs.db
 # test folder
 tests
 
+# Generated lecture-notes PDFs (temporary files)
+generated_notes/
+
 # Secrets
 .env
 .env.*

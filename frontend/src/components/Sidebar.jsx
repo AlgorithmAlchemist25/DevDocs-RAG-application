@@ -1,5 +1,7 @@
 import { MessageSquare, Plus, Search, Trash2 } from "lucide-react";
 
+const FALLBACK_TITLE = "Untitled chat";
+
 function Sidebar({
   conversations,
   currentThreadId,
@@ -9,8 +11,10 @@ function Sidebar({
   searchQuery,
   onSearchChange,
 }) {
+  const needle = String(searchQuery || "").toLowerCase();
+
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" id="workspace-sidebar">
       <div className="sidebar-header">
         <h1>devdocs.</h1>
       </div>
@@ -29,7 +33,7 @@ function Sidebar({
             type="text"
             placeholder="Search conversations"
             value={searchQuery || ""}
-            onChange={(e) => onSearchChange(e.target.value)}
+            onChange={(e) => onSearchChange?.(e.target.value)}
           />
         </div>
 
@@ -38,9 +42,9 @@ function Sidebar({
 
           {(conversations || [])
             .filter((conversation) =>
-              String(conversation.title || "No document was provided.")
+              String(conversation.title || FALLBACK_TITLE)
                 .toLowerCase()
-                .includes(String(searchQuery || "").toLowerCase())
+                .includes(needle)
             )
             .map((conversation) => (
               <div
@@ -54,15 +58,13 @@ function Sidebar({
                       : ""
                   }`}
                   onClick={() =>
-                    onSelectConversation(conversation.thread_id)
+                    onSelectConversation?.(conversation.thread_id)
                   }
-                  title={conversation.title || "No document was provided."}
+                  title={conversation.title || FALLBACK_TITLE}
                 >
                   <MessageSquare size={17} className="dd-history-icon" />
 
-                  <span>
-                    {conversation.title || "No document was provided."}
-                  </span>
+                  <span>{conversation.title || FALLBACK_TITLE}</span>
                 </button>
 
                 <button

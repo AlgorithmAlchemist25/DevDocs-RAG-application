@@ -5,6 +5,18 @@ import {
   getConversation,
 } from "../services/api";
 
+function toText(content) {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((block) =>
+        typeof block === "string" ? block : block?.text || ""
+      )
+      .join("");
+  }
+  return String(content ?? "");
+}
+
 function useChat() {
   const [threadId, setThreadId] = useState(
     () => crypto.randomUUID()
@@ -92,7 +104,7 @@ function useChat() {
             message.type === "human"
               ? "user"
               : "assistant",
-          content: message.content,
+          content: toText(message.content),
         }));
 
       setThreadId(id);

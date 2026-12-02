@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   BookOpen,
+  FileText,
   Plus,
   PanelLeftOpen,
   PanelLeftClose,
@@ -18,7 +19,7 @@ import {
   deleteConversation,
 } from "../services/api";
 
-function ChatPage() {
+function ChatPage({ onOpenNotes }) {
   const {
     threadId,
     messages,
@@ -35,6 +36,7 @@ function ChatPage() {
 
   const [conversations, setConversations] = useState([]);
   const [historyError, setHistoryError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const bottomRef = useRef(null);
 
@@ -130,12 +132,12 @@ function ChatPage() {
       {sidebarOpen && (
         <Sidebar
           conversations={conversations}
-          threadId={threadId}
-          loading={loading}
+          currentThreadId={threadId}
+          onSelectConversation={handleOpenConversation}
           onNewChat={handleNewChat}
-          onOpenConversation={handleOpenConversation}
           onDeleteConversation={handleDeleteConversation}
-          onClose={() => setSidebarOpen(false)}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
         />
       )}
 
@@ -167,14 +169,30 @@ function ChatPage() {
 
           </div>
 
-          <button
-            className="new-chat-button"
-            onClick={handleNewChat}
-            disabled={loading}
+          <div
+            className="header-actions"
+            style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}
           >
-            <Plus size={18} />
-            New Chat
-          </button>
+            {onOpenNotes && (
+              <button
+                className="new-chat-button"
+                onClick={onOpenNotes}
+                disabled={loading}
+              >
+                <FileText size={18} />
+                Notes PDF
+              </button>
+            )}
+
+            <button
+              className="new-chat-button"
+              onClick={handleNewChat}
+              disabled={loading}
+            >
+              <Plus size={18} />
+              New Chat
+            </button>
+          </div>
         </header>
 
         {/* Main Chat Area */}

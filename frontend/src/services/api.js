@@ -106,3 +106,62 @@ export async function streamQuery(query, threadId, onChunk) {
     reader.releaseLock();
   }
 }
+
+// ---------------------------------------------------------------------------
+// Lecture notes -> PDF
+// ---------------------------------------------------------------------------
+
+// Dropdown values: { default, options: [{ id, label, description }] }
+export async function getNotesOptions() {
+  const response = await request("/notes/options");
+  return response.json();
+}
+
+// Turn FastAPI's {"detail": ...} error body into a readable message
+async function readError(response) {
+  const text = await response.text();
+  try {
+    const detail = JSON.parse(text).detail;
+    if (typeof detail === "string") return detail;
+    if (Array.isArray(detail)) {
+      return detail.map((item) => item.msg).join("; ");
+    }
+  } catch {
+    // not JSON, fall through
+  }
+  return text || `HTTP Error ${response.status}`;
+}
+
+// Generate the notes PDF. Resolves to { blob, filename, title, warnings }.
+// This can take a minute or more for long transcripts.
+export async function generateNotesPdf({
+  transcript,
+  preference,
+  customInstructions,
+}) {
+  const response = await fetch(`${API_URL}/notes/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      transcript,
+      preference,
+      custom_instructions: customInstructions || null,
+      output_format: "pdf",
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+
+  const disposition = response.headers.get("Content-Disposition") || "";
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const rawTitle = response.headers.get("X-Notes-Title");
+
+  return {
+    blob: await response.blob(),
+    filename: match ? match[1] : "lecture_notes.pdf",
+    title: rawTitle ? decodeURIComponent(rawTitle) : "Lecture notes",
+    warnings: Number(response.headers.get("X-Notes-Warnings") || 0),
+  };
+}

@@ -1,0 +1,225 @@
+/* Styles for the lecture-notes test page. Reuses the app's theme variables
+   (falls back to sensible colours if a variable is not defined). */
+
+.notes-page {
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg, #f6f3ea);
+  color: var(--ink, #1f2a24);
+}
+
+.notes-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--surface, #ffffff);
+  border-bottom: 1px solid var(--line, #e2ddd0);
+}
+
+.notes-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.25rem;
+  color: var(--forest, #1f4d3a);
+}
+
+.notes-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line, #e2ddd0);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.notes-back:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.notes-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.notes-card {
+  padding: 1.4rem;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e2ddd0);
+  border-radius: 12px;
+}
+
+.notes-label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.notes-label:first-child {
+  margin-top: 0;
+}
+
+.notes-label span {
+  font-weight: 400;
+  color: var(--muted, #6b7770);
+}
+
+.notes-label-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.notes-label-row .notes-label {
+  margin: 0 0 0.4rem;
+}
+
+.notes-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--forest, #1f4d3a);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.notes-link-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.notes-card select,
+.notes-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line, #e2ddd0);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.notes-card textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.notes-transcript {
+  min-height: 240px;
+}
+
+.notes-custom {
+  min-height: 80px;
+}
+
+.notes-card select:focus,
+.notes-card textarea:focus {
+  outline: 2px solid var(--forest, #1f4d3a);
+  outline-offset: 1px;
+}
+
+.notes-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted, #6b7770);
+}
+
+.notes-generate,
+.notes-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.2rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--forest, #1f4d3a);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.notes-generate {
+  width: 100%;
+  margin-top: 1.2rem;
+}
+
+.notes-generate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.notes-spin {
+  animation: notes-spin 1s linear infinite;
+}
+
+@keyframes notes-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.notes-error {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: #fbe5e2;
+  color: #8f2a1f;
+  font-size: 0.9rem;
+}
+
+.notes-warning {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: #8a6212;
+}
+
+.notes-result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.notes-preview {
+  width: 100%;
+  height: 720px;
+  border: 1px solid var(--line, #e2ddd0);
+  border-radius: 8px;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .notes-main {
+    padding: 1rem;
+  }
+
+  .notes-result-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
