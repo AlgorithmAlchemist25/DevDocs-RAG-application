@@ -45,15 +45,24 @@ app = FastAPI(
     version="0.2.0"
 )
 
-# Any localhost / 127.0.0.1 port, so Vite falling back to 5174+ still works.
+
+# CORS configuration
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=allowed_origins,
     allow_origin_regex=r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=NOTES_EXPOSED_HEADERS,
 )
+
 
 # Lecture-notes -> PDF feature (isolated package: app/notes)
 app.include_router(notes_router)
