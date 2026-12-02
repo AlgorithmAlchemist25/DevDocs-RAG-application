@@ -1034,3 +1034,86 @@ body,
   background: #ffffff14 !important;
   color: #ffb5a5 !important;
 }
+
+/* Current Sidebar component */
+.sidebar-header {
+  flex-shrink: 0;
+  padding: 2px 0 4px;
+}
+
+.sidebar-header h1 {
+  margin: 0;
+  color: #f4efe5;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+
+.sidebar-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sidebar-label {
+  margin: 0;
+  color: #c2d0bd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  line-height: 1.4;
+}
+
+.new-chat-button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #ffffff25;
+  border-radius: 10px;
+  background: #ffffff08;
+  color: #a8b9a5;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.search-container:focus-within {
+  border-color: #d6b77a;
+  background: #ffffff10;
+}
+
+.search-container svg {
+  flex-shrink: 0;
+}
+
+.search-container input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f7f4ec;
+  font: inherit;
+  font-size: 12px;
+}
+
+.search-container input::placeholder {
+  color: #a8b9a5;
+}
+
+.recent-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 5px;
+}
