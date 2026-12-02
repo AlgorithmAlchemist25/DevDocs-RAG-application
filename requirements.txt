@@ -24,6 +24,7 @@ fastapi
 uvicorn[standard]
 python-dotenv
 python-multipart
+psycopg[binary,pool]
 
 # Data validation / configuration
 pydantic
@@ -32,8 +33,12 @@ pydantic
 pytest
 httpx
 
-# Frontend
-streamlit
 
 # Chat History Storage
 langgraph-checkpoint-postgres
+
+# Lecture notes -> PDF feature (app/notes)
+# reportlab: pure-Python PDF engine (pulls in Pillow automatically), no system libraries needed
+# pygments: syntax highlighting for code blocks in the PDF
+reportlab
+pygments
